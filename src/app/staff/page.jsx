@@ -245,10 +245,6 @@ export default function StaffPortalPage() {
                 Buka Gerbang
               </Button>
             </Box>
-
-            <Typography variant="caption" color="text.secondary" display="block" textAlign="center" sx={{ mt: 2 }}>
-              Default demo: <strong>ADMIN2026</strong>
-            </Typography>
           </CardContent>
         </Card>
       </Box>
