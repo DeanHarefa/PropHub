@@ -221,7 +221,7 @@ export default function StaffPortalPage() {
                 Security Gate
               </Typography>
               <Typography variant="body2" color="text.secondary" textAlign="center">
-                Portal Internal Staff HunianKita. Masukkan password akses perusahaan untuk melanjutkan.
+                Portal Internal Staff Prop Hub. Masukkan password akses perusahaan untuk melanjutkan.
               </Typography>
             </Stack>
 
@@ -353,7 +353,7 @@ export default function StaffPortalPage() {
               <AdminPanelSettingsIcon sx={{ color: 'primary.light' }} />
               <Box>
                 <Typography variant="h6" sx={{ lineHeight: 1.1 }}>
-                  HunianKita Staff
+                  Prop Hub Staff
                 </Typography>
                 <Typography variant="caption" sx={{ opacity: 0.8 }}>
                   {user.name} ({user.email})

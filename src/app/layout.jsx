@@ -2,7 +2,7 @@ import './globals.css';
 import ThemeRegistry from '@/components/ThemeRegistry';
 
 export const metadata = {
-  title: 'HunianKita — Katalog Jual Beli & Sewa Rumah',
+  title: 'Prop Hub — Katalog Jual Beli & Sewa Rumah',
   description: 'Platform katalog properti untuk jual beli dan sewa rumah di Indonesia.',
 };
 

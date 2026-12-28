@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS properties (
 CREATE INDEX IF NOT EXISTS idx_properties_status ON properties(status);
 CREATE INDEX IF NOT EXISTS idx_properties_created_at ON properties(created_at DESC);
 
+-- Grant privileges to service_role (required for newer Supabase secret keys)
+GRANT ALL PRIVILEGES ON TABLE public.properties TO service_role;
+GRANT ALL PRIVILEGES ON TABLE public.staff_users TO service_role;
+
 -- Seed sample properties
 INSERT INTO properties (
   id, title, status, price_sale, price_rent, location, gmaps_url,

@@ -11,7 +11,10 @@ export async function GET(request) {
     return NextResponse.json({ properties });
   } catch (err) {
     console.error('GET /api/properties error:', err);
-    return NextResponse.json({ error: 'Gagal memuat data properti.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Gagal memuat data properti.', details: err?.message || String(err) },
+      { status: 500 }
+    );
   }
 }
 

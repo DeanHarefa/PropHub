@@ -59,7 +59,7 @@ export default function ConsumerPortalPage() {
             <HomeWorkIcon color="primary" sx={{ fontSize: 30 }} />
             <Box>
               <Typography variant="h6" color="secondary.main" sx={{ lineHeight: 1.1 }}>
-                HunianKita
+                Prop Hub
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 Katalog Jual Beli &amp; Sewa Rumah
@@ -166,7 +166,7 @@ export default function ConsumerPortalPage() {
       <Box component="footer" sx={{ py: 3, borderTop: '1px solid #e2e8f0', bgcolor: '#ffffff' }}>
         <Container maxWidth="lg">
           <Typography variant="body2" color="text.secondary" textAlign="center">
-            © {new Date().getFullYear()} HunianKita. Semua hak dilindungi.
+            © {new Date().getFullYear()} Prop Hub. Semua hak dilindungi.
           </Typography>
         </Container>
       </Box>
