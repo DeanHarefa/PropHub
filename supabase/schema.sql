@@ -36,6 +36,12 @@ CREATE INDEX IF NOT EXISTS idx_properties_created_at ON properties(created_at DE
 GRANT ALL PRIVILEGES ON TABLE public.properties TO service_role;
 GRANT ALL PRIVILEGES ON TABLE public.staff_users TO service_role;
 
+-- Migration for availability status (Available / Rented / Sold) & rental end date
+ALTER TABLE public.properties
+  ADD COLUMN IF NOT EXISTS availability_status TEXT NOT NULL DEFAULT 'Available'
+    CHECK (availability_status IN ('Available', 'Rented', 'Sold')),
+  ADD COLUMN IF NOT EXISTS rented_until DATE;
+
 -- Seed sample properties
 INSERT INTO properties (
   id, title, status, price_sale, price_rent, location, gmaps_url,

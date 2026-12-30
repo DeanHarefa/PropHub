@@ -104,6 +104,8 @@ function mapRowToProperty(row) {
       : [],
     description: row.description ?? '',
     photos: Array.isArray(row.photos) ? row.photos : [],
+    availabilityStatus: row.availability_status ?? row.availabilityStatus ?? 'Available',
+    rentedUntil: row.rented_until ?? row.rentedUntil ?? '',
   };
 }
 
@@ -125,6 +127,8 @@ function mapPropertyToRow(prop) {
     nearby_places: Array.isArray(prop.nearbyPlaces) ? prop.nearbyPlaces : [],
     description: prop.description || '',
     photos: Array.isArray(prop.photos) ? prop.photos : [],
+    availability_status: prop.availabilityStatus || 'Available',
+    rented_until: prop.availabilityStatus === 'Rented' && prop.rentedUntil ? prop.rentedUntil : null,
     updated_at: new Date().toISOString(),
   };
 }

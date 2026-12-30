@@ -18,13 +18,22 @@ import BathtubIcon from '@mui/icons-material/Bathtub';
 import SquareFootIcon from '@mui/icons-material/SquareFoot';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { formatRupiah, getStatusColor } from '@/lib/format';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { formatRupiah, getRentalCountdown, getStatusColor } from '@/lib/format';
 
 const FALLBACK_PHOTO =
   'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80';
 
 export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
   const coverPhoto = property.photos?.[0] || FALLBACK_PHOTO;
+  const availability = property.availabilityStatus || 'Available';
+  const isUnavailable = availability === 'Rented' || availability === 'Sold';
+  const isStaffView = Boolean(onEdit || onDelete);
+  const isConsumerDisabled = !isStaffView && isUnavailable;
+  const countdown = availability === 'Rented' ? getRentalCountdown(property.rentedUntil) : null;
+
+  const availabilityColor =
+    availability === 'Sold' ? 'error' : availability === 'Rented' ? 'warning' : 'success';
 
   const content = (
     <>
@@ -34,7 +43,10 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
           height="210"
           image={coverPhoto}
           alt={property.title}
-          sx={{ objectFit: 'cover' }}
+          sx={{
+            objectFit: 'cover',
+            filter: isConsumerDisabled ? 'grayscale(45%) brightness(0.7)' : 'none',
+          }}
         />
         <Chip
           label={property.status}
@@ -48,6 +60,45 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
             boxShadow: 1,
           }}
         />
+        {isStaffView && (
+          <Chip
+            label={availability}
+            color={availabilityColor}
+            size="small"
+            sx={{
+              position: 'absolute',
+              top: 12,
+              right: 12,
+              fontWeight: 700,
+              boxShadow: 1,
+            }}
+          />
+        )}
+        {isConsumerDisabled && (
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              bgcolor: 'rgba(15, 23, 42, 0.42)',
+            }}
+          >
+            <Chip
+              label={availability.toUpperCase()}
+              color={availability === 'Sold' ? 'error' : 'warning'}
+              sx={{
+                fontWeight: 800,
+                fontSize: '0.9rem',
+                letterSpacing: 1.5,
+                px: 1.5,
+                height: 34,
+                boxShadow: 3,
+              }}
+            />
+          </Box>
+        )}
       </Box>
       <CardContent sx={{ flexGrow: 1, pb: 1.5 }}>
         <Typography variant="h6" gutterBottom sx={{ fontSize: '1.02rem', lineHeight: 1.35 }}>
@@ -108,14 +159,60 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
             </Typography>
           </Stack>
         </Stack>
+
+        {isStaffView && countdown && (
+          <Box
+            sx={{
+              mt: 1.5,
+              px: 1.25,
+              py: 0.75,
+              borderRadius: 1.5,
+              bgcolor: countdown.expired ? '#fef2f2' : '#fffbeb',
+              border: '1px solid',
+              borderColor: countdown.expired ? '#fecaca' : '#fde68a',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+            }}
+          >
+            <AccessTimeIcon
+              sx={{ fontSize: 16, color: countdown.expired ? 'error.main' : 'warning.dark' }}
+            />
+            <Typography
+              variant="caption"
+              fontWeight={700}
+              sx={{ color: countdown.expired ? 'error.dark' : 'warning.dark' }}
+            >
+              {countdown.text} (s/d {countdown.dateText})
+            </Typography>
+          </Box>
+        )}
       </CardContent>
     </>
   );
 
   return (
-    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        opacity: isConsumerDisabled ? 0.85 : 1,
+      }}
+    >
       {onSelect ? (
-        <CardActionArea onClick={() => onSelect(property)} sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+        <CardActionArea
+          onClick={() => !isConsumerDisabled && onSelect(property)}
+          disabled={isConsumerDisabled}
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            cursor: isConsumerDisabled ? 'not-allowed' : 'pointer',
+          }}
+        >
           {content}
         </CardActionArea>
       ) : (

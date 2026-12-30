@@ -44,6 +44,8 @@ const EMPTY_FORM = {
   description: '',
   nearbyPlaces: [{ name: '', mapUrl: '' }],
   photos: [],
+  availabilityStatus: 'Available',
+  rentedUntil: '',
 };
 
 export default function PropertyFormDialog({ open, initialData, onClose, onSave }) {
@@ -74,6 +76,8 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
               ? initialData.nearbyPlaces.map((p) => ({ name: p.name || '', mapUrl: p.mapUrl || '' }))
               : [{ name: '', mapUrl: '' }],
           photos: Array.isArray(initialData.photos) ? [...initialData.photos] : [],
+          availabilityStatus: initialData.availabilityStatus || 'Available',
+          rentedUntil: initialData.rentedUntil ? String(initialData.rentedUntil).slice(0, 10) : '',
         });
       } else {
         setForm(EMPTY_FORM);
@@ -153,8 +157,15 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
       return;
     }
 
+    if (form.availabilityStatus === 'Rented' && !form.rentedUntil) {
+      setError('Tanggal berakhir sewa wajib diisi untuk status Rented.');
+      return;
+    }
+
     const payload = {
       ...form,
+      availabilityStatus: form.availabilityStatus || 'Available',
+      rentedUntil: form.availabilityStatus === 'Rented' ? form.rentedUntil : '',
       priceSale:
         form.status === 'Dijual' || form.status === 'Dijual & Disewa'
           ? Number(form.priceSale || 0)
@@ -220,7 +231,7 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
             <Grid size={{ xs: 12, sm: 4 }}>
               <TextField
                 select
-                label="Status"
+                label="Tipe Listing"
                 value={form.status}
                 onChange={handleChange('status')}
                 fullWidth
@@ -231,6 +242,35 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
                 <MenuItem value="Dijual & Disewa">Dijual & Disewa</MenuItem>
               </TextField>
             </Grid>
+
+            <Grid size={{ xs: 12, sm: form.availabilityStatus === 'Rented' ? 6 : 12 }}>
+              <TextField
+                select
+                label="Status Ketersediaan"
+                value={form.availabilityStatus}
+                onChange={handleChange('availabilityStatus')}
+                fullWidth
+                required
+              >
+                <MenuItem value="Available">Available (Tersedia)</MenuItem>
+                <MenuItem value="Rented">Rented (Sedang Disewa)</MenuItem>
+                <MenuItem value="Sold">Sold (Terjual)</MenuItem>
+              </TextField>
+            </Grid>
+
+            {form.availabilityStatus === 'Rented' && (
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label="Disewa Sampai Tanggal"
+                  type="date"
+                  value={form.rentedUntil}
+                  onChange={handleChange('rentedUntil')}
+                  fullWidth
+                  required
+                  slotProps={{ inputLabel: { shrink: true } }}
+                />
+              </Grid>
+            )}
 
             {showSale && (
               <Grid size={{ xs: 12, sm: showRent ? 6 : 12 }}>
