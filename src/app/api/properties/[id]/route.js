@@ -38,7 +38,10 @@ export async function PUT(request, { params }) {
     return NextResponse.json({ property: updated });
   } catch (err) {
     console.error('PUT /api/properties/[id] error:', err);
-    return NextResponse.json({ error: 'Gagal memperbarui properti.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Gagal memperbarui properti.', details: err?.message || String(err) },
+      { status: 500 }
+    );
   }
 }
 

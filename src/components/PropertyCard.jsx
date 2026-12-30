@@ -37,15 +37,49 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
 
   const content = (
     <>
-      <Box sx={{ position: 'relative' }}>
+      <Box
+        sx={{
+          position: 'relative',
+          height: 220,
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: '#f1f5f9',
+        }}
+      >
+        {/* Blurred ambient backdrop so portrait/landscape photos never show awkward empty bars */}
+        <Box
+          component="img"
+          src={coverPhoto}
+          alt=""
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            filter: isConsumerDisabled
+              ? 'blur(18px) grayscale(45%) brightness(0.65)'
+              : 'blur(18px) brightness(0.88)',
+            transform: 'scale(1.15)',
+          }}
+        />
         <CardMedia
           component="img"
-          height="210"
           image={coverPhoto}
           alt={property.title}
           sx={{
-            objectFit: 'cover',
+            position: 'relative',
+            zIndex: 1,
+            maxWidth: '100%',
+            maxHeight: '100%',
+            width: 'auto',
+            height: 'auto',
+            objectFit: 'contain',
             filter: isConsumerDisabled ? 'grayscale(45%) brightness(0.7)' : 'none',
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
           }}
         />
         <Chip
@@ -56,6 +90,7 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
             position: 'absolute',
             top: 12,
             left: 12,
+            zIndex: 2,
             fontWeight: 700,
             boxShadow: 1,
           }}
@@ -69,6 +104,7 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
               position: 'absolute',
               top: 12,
               right: 12,
+              zIndex: 2,
               fontWeight: 700,
               boxShadow: 1,
             }}
@@ -79,6 +115,7 @@ export default function PropertyCard({ property, onSelect, onEdit, onDelete }) {
             sx={{
               position: 'absolute',
               inset: 0,
+              zIndex: 3,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

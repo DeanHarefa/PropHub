@@ -36,6 +36,9 @@ export async function POST(request) {
     return NextResponse.json({ property: created }, { status: 201 });
   } catch (err) {
     console.error('POST /api/properties error:', err);
-    return NextResponse.json({ error: 'Gagal menyimpan properti.' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Gagal menyimpan properti.', details: err?.message || String(err) },
+      { status: 500 }
+    );
   }
 }

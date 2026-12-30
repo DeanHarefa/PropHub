@@ -14,10 +14,16 @@ import {
   IconButton,
   Link,
   Paper,
+  Slider,
   Stack,
   Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ZoomInIcon from '@mui/icons-material/ZoomIn';
+import ZoomOutIcon from '@mui/icons-material/ZoomOut';
+import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import BedIcon from '@mui/icons-material/Bed';
 import BathtubIcon from '@mui/icons-material/Bathtub';
@@ -38,15 +44,39 @@ const FALLBACK_PHOTO =
 
 export default function PropertyDetailModal({ property, open, onClose }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [baseSize, setBaseSize] = useState(null);
 
   useEffect(() => {
     setActiveIndex(0);
+    setLightboxOpen(false);
+    setZoom(1);
+    setBaseSize(null);
   }, [property?.id]);
 
   if (!property) return null;
 
   const photos = property.photos?.length ? property.photos : [FALLBACK_PHOTO];
   const activePhoto = photos[activeIndex] || photos[0];
+
+  const handlePrevPhoto = (e) => {
+    e?.stopPropagation();
+    setZoom(1);
+    setBaseSize(null);
+    setActiveIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
+  };
+
+  const handleNextPhoto = (e) => {
+    e?.stopPropagation();
+    setZoom(1);
+    setBaseSize(null);
+    setActiveIndex((prev) => (prev === photos.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleZoomIn = () => setZoom((z) => Math.min(4, Number((z + 0.25).toFixed(2))));
+  const handleZoomOut = () => setZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))));
+  const handleResetZoom = () => setZoom(1);
   const embedUrl = getGoogleMapsEmbedUrl(property);
   const waUrl = getWhatsAppUrl(property);
   const openMapUrl =
@@ -54,6 +84,7 @@ export default function PropertyDetailModal({ property, open, onClose }) {
     `https://www.google.com/maps?q=${encodeURIComponent(property.location || '')}`;
 
   return (
+    <>
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth scroll="paper">
       <DialogTitle sx={{ pr: 6 }}>
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ mb: 0.5 }}>
@@ -84,17 +115,107 @@ export default function PropertyDetailModal({ property, open, onClose }) {
         {/* Photo Gallery */}
         <Box sx={{ mb: 2.5 }}>
           <Box
-            component="img"
-            src={activePhoto}
-            alt={property.title}
+            onClick={() => {
+              setZoom(1);
+              setBaseSize(null);
+              setLightboxOpen(true);
+            }}
             sx={{
+              position: 'relative',
               width: '100%',
-              height: { xs: 240, sm: 360 },
-              objectFit: 'cover',
+              height: { xs: 260, sm: 380 },
+              bgcolor: '#f1f5f9',
               borderRadius: 2,
               border: '1px solid #e2e8f0',
+              overflow: 'hidden',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'zoom-in',
             }}
-          />
+          >
+            {/* Blurred ambient backdrop */}
+            <Box
+              component="img"
+              src={activePhoto}
+              alt=""
+              aria-hidden="true"
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                filter: 'blur(22px) brightness(0.85)',
+                transform: 'scale(1.15)',
+              }}
+            />
+            <Box
+              component="img"
+              src={activePhoto}
+              alt={property.title}
+              sx={{
+                position: 'relative',
+                zIndex: 1,
+                maxWidth: '100%',
+                maxHeight: '100%',
+                objectFit: 'contain',
+                boxShadow: '0 8px 28px rgba(0, 0, 0, 0.25)',
+              }}
+            />
+
+            {photos.length > 1 && (
+              <>
+                <IconButton
+                  aria-label="Foto sebelumnya"
+                  onClick={handlePrevPhoto}
+                  sx={{
+                    position: 'absolute',
+                    left: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 2,
+                    bgcolor: 'rgba(15, 23, 42, 0.65)',
+                    color: '#ffffff',
+                    '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.88)' },
+                  }}
+                >
+                  <ChevronLeftIcon />
+                </IconButton>
+                <IconButton
+                  aria-label="Foto berikutnya"
+                  onClick={handleNextPhoto}
+                  sx={{
+                    position: 'absolute',
+                    right: 8,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 2,
+                    bgcolor: 'rgba(15, 23, 42, 0.65)',
+                    color: '#ffffff',
+                    '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.88)' },
+                  }}
+                >
+                  <ChevronRightIcon />
+                </IconButton>
+              </>
+            )}
+
+            <Chip
+              icon={<ZoomInIcon sx={{ color: '#ffffff !important', fontSize: 16 }} />}
+              label={photos.length > 1 ? `Klik perbesar • ${activeIndex + 1}/${photos.length}` : 'Klik perbesar'}
+              size="small"
+              sx={{
+                position: 'absolute',
+                bottom: 10,
+                right: 10,
+                zIndex: 2,
+                bgcolor: 'rgba(15, 23, 42, 0.72)',
+                color: '#ffffff',
+                fontWeight: 600,
+              }}
+            />
+          </Box>
           {photos.length > 1 && (
             <Stack direction="row" spacing={1} sx={{ mt: 1, overflowX: 'auto', pb: 0.5 }}>
               {photos.map((photo, idx) => (
@@ -282,5 +403,219 @@ export default function PropertyDetailModal({ property, open, onClose }) {
         </Button>
       </DialogActions>
     </Dialog>
+
+    {/* Fullscreen Lightbox Viewer */}
+    <Dialog
+      open={lightboxOpen}
+      onClose={() => setLightboxOpen(false)}
+      fullScreen
+      PaperProps={{ sx: { bgcolor: 'rgba(2, 6, 23, 0.96)', color: '#ffffff' } }}
+    >
+      <Box
+        sx={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {/* Top Toolbar */}
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          sx={{ px: 2, py: 1.5, borderBottom: '1px solid rgba(255,255,255,0.12)', zIndex: 2 }}
+        >
+          <Typography variant="body2" fontWeight={600}>
+            {activeIndex + 1} / {photos.length} • {Math.round(zoom * 100)}%
+          </Typography>
+
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Slider
+              aria-label="Persentase zoom"
+              value={Math.round(zoom * 100)}
+              min={100}
+              max={400}
+              step={10}
+              onChange={(_, val) => setZoom(Number(val) / 100)}
+              valueLabelDisplay="auto"
+              valueLabelFormat={(v) => `${v}%`}
+              sx={{
+                width: { xs: 110, sm: 180 },
+                color: '#14b8a6',
+              }}
+            />
+            <IconButton
+              aria-label="Tutup foto"
+              onClick={() => setLightboxOpen(false)}
+              sx={{ color: '#ffffff', ml: 0.5 }}
+            >
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+        </Stack>
+
+        {/* Image Stage */}
+        <Box
+          sx={{
+            position: 'relative',
+            flexGrow: 1,
+            overflow: 'auto',
+            display: 'flex',
+            p: 2,
+          }}
+        >
+          <Box
+            component="img"
+            src={activePhoto}
+            alt={`${property.title} - Foto ${activeIndex + 1}`}
+            onLoad={(e) => {
+              if (zoom === 1) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                  setBaseSize({ width: rect.width, height: rect.height });
+                }
+              }
+            }}
+            onClick={() => (zoom === 1 ? handleZoomIn() : handleResetZoom())}
+            sx={{
+              margin: 'auto',
+              maxWidth: zoom === 1 ? '100%' : 'none',
+              maxHeight: zoom === 1 ? '100%' : 'none',
+              width: zoom > 1 && baseSize ? `${Math.round(baseSize.width * zoom)}px` : 'auto',
+              height: zoom > 1 && baseSize ? `${Math.round(baseSize.height * zoom)}px` : 'auto',
+              objectFit: 'contain',
+              cursor: zoom === 1 ? 'zoom-in' : 'zoom-out',
+              transition: 'width 0.18s ease, height 0.18s ease',
+              userSelect: 'none',
+              flexShrink: 0,
+            }}
+          />
+
+          {photos.length > 1 && (
+            <>
+              <IconButton
+                aria-label="Foto sebelumnya"
+                onClick={handlePrevPhoto}
+                sx={{
+                  position: 'fixed',
+                  left: 16,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  bgcolor: 'rgba(15, 23, 42, 0.72)',
+                  color: '#ffffff',
+                  '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.92)' },
+                }}
+              >
+                <ChevronLeftIcon fontSize="large" />
+              </IconButton>
+              <IconButton
+                aria-label="Foto berikutnya"
+                onClick={handleNextPhoto}
+                sx={{
+                  position: 'fixed',
+                  right: 16,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  bgcolor: 'rgba(15, 23, 42, 0.72)',
+                  color: '#ffffff',
+                  '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.92)' },
+                }}
+              >
+                <ChevronRightIcon fontSize="large" />
+              </IconButton>
+            </>
+          )}
+
+          {/* Floating Zoom Controls on Image (Percentage + Pill + Reset) */}
+          <Stack
+            spacing={1}
+            alignItems="center"
+            sx={{
+              position: 'fixed',
+              right: 20,
+              bottom: 24,
+              zIndex: 3,
+            }}
+          >
+            <Chip
+              label={`${Math.round(zoom * 100)}%`}
+              size="small"
+              sx={{
+                bgcolor: 'rgba(15, 23, 42, 0.85)',
+                color: '#ffffff',
+                fontWeight: 700,
+                border: '1px solid rgba(255,255,255,0.2)',
+              }}
+            />
+            <Paper
+              elevation={4}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                borderRadius: '999px',
+                bgcolor: 'rgba(255, 255, 255, 0.95)',
+                border: '1px solid #cbd5e1',
+                overflow: 'hidden',
+              }}
+            >
+              <IconButton
+                aria-label="Zoom in"
+                onClick={handleZoomIn}
+                disabled={zoom >= 4}
+                sx={{
+                  color: '#334155',
+                  borderRadius: 0,
+                  p: 1.1,
+                  '&.Mui-disabled': { color: '#94a3b8' },
+                }}
+              >
+                <ZoomInIcon />
+              </IconButton>
+              <Divider />
+              <IconButton
+                aria-label="Zoom out"
+                onClick={handleZoomOut}
+                disabled={zoom <= 1}
+                sx={{
+                  color: '#334155',
+                  borderRadius: 0,
+                  p: 1.1,
+                  '&.Mui-disabled': { color: '#94a3b8' },
+                }}
+              >
+                <ZoomOutIcon />
+              </IconButton>
+            </Paper>
+
+            <Paper
+              elevation={4}
+              sx={{
+                borderRadius: 2.5,
+                bgcolor: 'rgba(255, 255, 255, 0.95)',
+                border: '1px solid #cbd5e1',
+                overflow: 'hidden',
+              }}
+            >
+              <IconButton
+                aria-label="Reset zoom"
+                onClick={handleResetZoom}
+                disabled={zoom === 1}
+                sx={{
+                  color: '#334155',
+                  borderRadius: 0,
+                  p: 1.1,
+                  '&.Mui-disabled': { color: '#94a3b8' },
+                }}
+              >
+                <CenterFocusStrongIcon />
+              </IconButton>
+            </Paper>
+          </Stack>
+        </Box>
+      </Box>
+    </Dialog>
+  </>
   );
 }

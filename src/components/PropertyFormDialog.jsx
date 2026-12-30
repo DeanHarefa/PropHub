@@ -127,18 +127,55 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
     }));
   };
 
-  const handleFileUpload = (e) => {
-    const files = Array.from(e.target.files || []);
-    files.forEach((file) => {
+  const compressImageFile = (file) =>
+    new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setForm((prev) => ({ ...prev, photos: [...prev.photos, reader.result] }));
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        if (!result) {
+          resolve('');
+          return;
         }
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(result);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => resolve(result);
+        img.src = result;
       };
+      reader.onerror = () => resolve('');
       reader.readAsDataURL(file);
     });
+
+  const handleFileUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
+    if (!files.length) return;
+    const compressed = await Promise.all(files.map(compressImageFile));
+    const valid = compressed.filter(Boolean);
+    if (valid.length) {
+      setForm((prev) => ({ ...prev, photos: [...prev.photos, ...valid] }));
+    }
   };
 
   const removePhoto = (index) => {
@@ -188,7 +225,13 @@ export default function PropertyFormDialog({ open, initialData, onClose, onSave 
       setSaving(true);
       await onSave(payload);
     } catch (err) {
-      setError(err?.response?.data?.error || err?.message || 'Gagal menyimpan properti.');
+      if (err?.response?.status === 413) {
+        setError('Ukuran foto terlalu besar. Kurangi jumlah foto atau gunakan foto berukuran lebih kecil.');
+      } else {
+        const msg = err?.response?.data?.error || err?.message || 'Gagal menyimpan properti.';
+        const details = err?.response?.data?.details;
+        setError(details ? `${msg} (${details})` : msg);
+      }
     } finally {
       setSaving(false);
     }
