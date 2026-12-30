@@ -137,11 +137,6 @@ export default function StaffPortalPage() {
     }
   };
 
-  const handleDemoFill = () => {
-    setAuthTab(0);
-    setAuthForm({ name: '', email: 'staff@huniankita.id', password: 'staff123' });
-  };
-
   const handleLogout = async () => {
     await axios.post('/api/staff/auth/logout');
     setUser(null);
@@ -328,11 +323,6 @@ export default function StaffPortalPage() {
               </Stack>
             </Box>
 
-            <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
-              <Button size="small" variant="text" onClick={handleDemoFill}>
-                Isi Akun Demo (staff@huniankita.id / staff123)
-              </Button>
-            </Box>
           </CardContent>
         </Card>
       </Box>
